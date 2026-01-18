@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet AI | Ultimate Platform</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- PROFESSIONAL THEME VARIABLES --- */
+        :root {
+            /* Palette */
+            --primary: #0F172A;       /* Deep Navy */
+            --accent: #3B82F6;        /* Electric Blue */
+            --accent-hover: #2563EB;
+            --secondary: #10B981;     /* Emerald Green */
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --ai-glow: #8B5CF6;       /* Violet for AI Features */
+            --bg-body: #F8FAFC;
+            --bg-surface: #FFFFFF;
+            --bg-glass: rgba(255, 255, 255, 0.85);
+            
+            /* Text */
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --text-light: #94A3B8;
+
+            /* Borders & Shadows */
+            --border-color: #E2E8F0;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+            --shadow-card: 0 4px 20px -2px rgba(0,0,0,0.05);
+
+            /* Radius */
+            --radius-md: 0.75rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.5rem;
+            --radius-full: 9999px;
+        }
+
+        /* --- RESET & BASE --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            line-height: 1.6; 
+            overflow-x: hidden; 
+            -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; letter-spacing: -0.02em; }
+        button { font-family: inherit; }
+
+        /* --- UTILS --- */
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .grid { display: grid; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+        .gap-6 { gap: 1.5rem; }
+        .text-center { text-align: center; }
+        .w-full { width: 100%; }
+        .text-muted { color: var(--text-muted); }
+        .font-bold { font-weight: 700; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .relative { position: relative; }
+
+        /* --- COMPONENTS --- */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 0.6rem 1.25rem; border-radius: var(--radius-md); border: none;
+            font-weight: 600; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); 
+            font-size: 0.9rem; gap: 0.5rem; letter-spacing: 0.01em;
+        }
+        .btn-primary { 
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%); 
+            color: white; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4); }
+        
+        .btn-ai {
+            background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+            color: white; border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+        .btn-ai:hover { transform: translateY(-2px); box-shadow: 0 0 15px rgba(124, 58, 237, 0.5); }
+
+        .btn-outline { 
+            background: white; border: 1px solid var(--border-color); color: var(--text-main);
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); background: #F0F9FF; }
+        
+        .btn-danger { background: #FEF2F2; color: var(--danger); border: 1px solid #FECACA; }
+        .btn-danger:hover { background: var(--danger); color: white; border-color: var(--danger); }
+        .btn-ghost { background: transparent; border: none; color: inherit; padding: 0.5rem; }
+        .btn-ghost:hover { background: rgba(0,0,0,0.05); border-radius: var(--radius-md); }
+
+        .card {
+            background: var(--bg-surface); border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl); box-shadow: var(--shadow-card); overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease; position: relative;
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+        .input-field {
+            width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color);
+            border-radius: var(--radius-md); font-family: inherit; font-size: 0.9rem;
+            background: #F8FAFC; color: var(--text-main); transition: all 0.2s;
+        }
+        .input-field:focus { 
+            border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); 
+            background: white;
+        }
+        label.input-label { 
+            display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.8rem; 
+            color: var(--text-main); text-transform: uppercase; letter-spacing: 0.05em;
+        }
+
+        /* --- ADVANCED BADGES --- */
+        .badge-group { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 0.5rem; }
+        .badge-sm { 
+            font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; font-weight: 600; text-transform: uppercase;
+            background: #F1F5F9; color: #64748B; display: flex; align-items: center; gap: 4px;
+        }
+        .badge-sm.ai { background: #F3E8FF; color: #7C3AED; }
+        .badge-sm.vax { background: #ECFDF5; color: #059669; }
+        .fav-btn {
+            position: absolute; top: 10px; left: 10px; background: white; 
+            width: 36px; height: 36px; border-radius: 50%; display: flex; 
+            align-items: center; justify-content: center; cursor: pointer; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 10; transition: all 0.2s;
+            color: #CBD5E1; border: none;
+        }
+        .fav-btn:hover { color: var(--danger); transform: scale(1.1); }
+        .fav-btn.active { color: var(--danger); background: #FEF2F2; border: 1px solid #FECACA; }
+
+        /* --- CREATORS BAR --- */
+        .creators-bar { 
+            background: var(--primary); color: white; padding: 0.5rem 0; 
+            text-align: center; font-size: 0.8rem; letter-spacing: 0.02em; font-weight: 500;
+        }
+        .creators-bar a { color: var(--accent); text-decoration: none; }
+
+        /* --- NAV --- */
+        header { 
+            background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); 
+            border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 1000; 
+            padding: 0.8rem 0; transition: all 0.3s;
+        }
+        .nav-item {
+            padding: 0.6rem 1.25rem; border-radius: var(--radius-full); color: var(--text-muted);
+            cursor: pointer; transition: all 0.3s; background: transparent; border: none; 
+            font-weight: 600; font-size: 0.9rem;
+        }
+        .nav-item:hover { color: var(--accent); background: #EFF6FF; }
+        .nav-item.active { 
+            color: var(--accent); background: #EFF6FF; 
+            box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.1);
+        }
+        .nav-badge { 
+            background: var(--danger); color: white; font-size: 0.65rem; 
+            padding: 2px 5px; border-radius: 10px; position: absolute; top: -5px; right: -5px;
+        }
+
+        /* --- PROFILE --- */
+        .profile-header { 
+            background: white; padding: 3rem; border-radius: var(--radius-xl); 
+            max-width: 800px; margin: 3rem auto; box-shadow: var(--shadow-lg); 
+            text-align: center; border-top: 6px solid var(--accent);
+        }
+        .avatar-container {
+            width: 140px; height: 140px; border-radius: 50%; margin: 0 auto 2rem;
+            position: relative; overflow: hidden; border: 4px solid white; 
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.3s;
+        }
+        .avatar-container:hover { transform: scale(1.05); }
+        .avatar-img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar-overlay {
+            position: absolute; inset: 0; background: rgba(15, 23, 42, 0.6); 
+            display: flex; align-items: center; justify-content: center;
+            color: white; opacity: 0; transition: 0.3s;
+        }
+        .avatar-container:hover .avatar-overlay { opacity: 1; }
+
+        /* --- CONTACT CARDS --- */
+        .contact-card {
+            display: flex; align-items: center; gap: 1.25rem; padding: 1.5rem; 
+            margin-bottom: 1rem; background: #F8FAFC; border-radius: var(--radius-lg); 
+            border: 1px solid var(--border-color); transition: transform 0.2s;
+        }
+        .contact-card:hover { transform: translateX(5px); border-color: var(--accent); }
+        .contact-avatar {
+            width: 70px; height: 70px; border-radius: 50%; object-fit: cover; 
+            border: 3px solid white; box-shadow: var(--shadow-md);
+        }
+        .contact-avatar-placeholder {
+            width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            background: var(--primary); color: white; font-size: 1.8rem; font-weight: bold; 
+            border: 3px solid white; box-shadow: var(--shadow-md);
+        }
+        .contact-info h3 { font-size: 1.1rem; margin-bottom: 0.2rem; color: var(--text-main); font-weight: 700; }
+        .contact-info a {
+            color: #E1306C; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.4rem;
+            font-size: 0.9rem; transition: opacity 0.2s;
+        }
+        .contact-info a:hover { opacity: 0.8; }
+
+        /* --- PET GRID --- */
+        .pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem; }
+        .pet-card-body { padding: 1.5rem; }
+        .pet-img-wrapper { position: relative; height: 240px; overflow: hidden; border-bottom: 1px solid var(--border-color); background: #f1f5f9; }
+        .pet-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .pet-card:hover .pet-img { transform: scale(1.05); }
+        .badge { 
+            position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.95); 
+            padding: 5px 12px; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 700; 
+            color: var(--accent); box-shadow: var(--shadow-sm); backdrop-filter: blur(4px);
+            text-transform: uppercase; letter-spacing: 0.05em; z-index: 5;
+        }
+
+        /* --- GALLERY STYLES --- */
+        .gallery-main { width: 100%; height: 350px; object-fit: cover; border-radius: var(--radius-md) var(--radius-md) 0 0; cursor: crosshair; }
+        .gallery-thumbs { display: flex; gap: 10px; padding: 1rem; overflow-x: auto; border-top: 1px solid var(--border-color); }
+        .gallery-thumb { 
+            width: 80px; height: 60px; object-fit: cover; border-radius: 8px; 
+            cursor: pointer; opacity: 0.6; transition: all 0.2s; border: 2px solid transparent;
+        }
+        .gallery-thumb:hover { opacity: 1; }
+        .gallery-thumb.active { opacity: 1; border-color: var(--accent); transform: scale(1.05); }
+
+        /* --- MODALS --- */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(8px);
+            z-index: 3000; display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s; padding: 1rem;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-box {
+            background: white; width: 100%; max-width: 900px; max-height: 90vh;
+            border-radius: var(--radius-xl); overflow: hidden; display: flex; flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); transform: scale(0.95); transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+        @media (min-width: 768px) { .modal-box { flex-direction: row; overflow: hidden; } }
+        
+        .modal-image-col { flex: 1.2; background: #000; display: flex; flex-direction: column; min-width: 300px; }
+        .modal-info-col { flex: 1; padding: 2.5rem; overflow-y: auto; background: white; position: relative; }
+
+        /* --- TOAST --- */
+        #toast-container { position: fixed; bottom: 30px; right: 30px; z-index: 5000; display: flex; flex-direction: column; gap: 12px; }
+        .toast {
+            background: var(--primary); color: white; padding: 14px 20px; border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2); display: flex; align-items: center; gap: 12px;
+            animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; font-weight: 500;
+            min-width: 250px;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        /* --- VIEW TRANSITIONS --- */
+        .view-section { animation: fadeInUp 0.5s ease-out; padding-top: 3rem; padding-bottom: 4rem; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- HERO --- */
+        .hero-section {
+            text-align: center; padding: 4rem 1.5rem; 
+            background: radial-gradient(circle at top right, #EFF6FF 0%, transparent 40%),
+                        radial-gradient(circle at bottom left, #F0FDF4 0%, transparent 40%); 
+            margin-bottom: 3rem; border-radius: var(--radius-xl); border: 1px solid var(--border-color);
+        }
+
+        /* --- MAP CUSTOMIZATION --- */
+        .leaflet-popup-content-wrapper { border-radius: var(--radius-md); padding: 0; overflow: hidden; box-shadow: var(--shadow-lg); }
+        .leaflet-popup-content { margin: 0; line-height: 1.5; }
+        .map-popup-title { font-weight: 700; padding: 8px 12px; background: var(--primary); color: white; display: block; }
+        .map-popup-body { padding: 10px 12px; font-size: 0.9rem; color: var(--text-main); }
+    </style>
+</head>
+<body>
+
+    <!-- CREATORS BAR -->
+    <div class="creators-bar">
+        <div class="container flex justify-between items-center">
+            <span><b>Pet AI Ultimate</b> | Created By: <b>Mohit Uikey</b> • <b>Rudra Rai</b> • <b>Siddharth Singh</b></span>
+            <button class="btn btn-ghost" style="color: rgba(255,255,255,0.9); font-size: 0.8rem;" onclick="app.openContact()">
+                <i class="fa-solid fa-envelope"></i> Contact Us
+            </button>
+        </div>
+    </div>
+
+    <!-- TOASTS -->
+    <div id="toast-container"></div>
+
+    <!-- UPDATED CONTACT MODAL -->
+    <div id="contact-modal" class="modal-overlay">
+        <div class="modal-box" style="max-width: 600px;">
+            <div style="padding: 2.5rem;">
+                <h2 class="mb-4 text-center" style="font-size: 1.8rem;">Contact The Creators</h2>
+                <p class="text-center text-muted mb-4">Connect with the team behind Pet AI</p>
+                
+                <!-- Mohit -->
+                <div class="contact-card">
+                    <div class="contact-avatar-placeholder">M</div>
+                    <div class="contact-info">
+                        <h3>Mohit Uikey</h3>
+                        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 4px;">Lead Designer</p>
+                        <a href="https://www.instagram.com/_mohit106" target="_blank">
+                            <i class="fab fa-instagram"></i> _mohit106
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Rudra -->
+                <div class="contact-card">
+                    <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80" class="contact-avatar" alt="Rudra">
+                    <div class="contact-info">
+                        <h3>Rudra Rai</h3>
+                        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 4px;">Backend Developer</p>
+                        <a href="https://www.instagram.com/_rudra_rai.7" target="_blank">
+                            <i class="fab fa-instagram"></i> _rudra_rai.7
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Siddharth -->
+                <div class="contact-card">
+                    <div class="contact-avatar-placeholder">S</div>
+                    <div class="contact-info">
+                        <h3>Siddharth Singh</h3>
+                        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 4px;">Frontend Developer</p>
+                        <a href="https://www.instagram.com/ss_singhhh2711" target="_blank">
+                            <i class="fab fa-instagram"></i> ss_singhhh2711
+                        </a>
+                    </div>
+                </div>
+
+                <button class="btn btn-outline w-full" onclick="document.getElementById('contact-modal').classList.remove('active')">Close Window</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UPDATED PET DETAIL MODAL WITH GALLERY & AI -->
+    <div id="detail-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-image-col">
+                <img id="m-img" src="" class="gallery-main" onclick="app.nextImage()">
+                <div class="gallery-thumbs" id="m-gallery">
+                    <!-- Thumbnails injected via JS -->
+                </div>
+                <button onclick="app.closeModal('detail-modal')" style="position: absolute; top: 1rem; right: 1rem; background: rgba(0,0,0,0.5); border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; z-index: 10; backdrop-filter: blur(4px);"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-info-col">
+                <div class="flex justify-between items-start mb-2">
+                    <h2 id="m-name" style="font-size: 2.25rem; color: var(--primary); line-height: 1.1;">Name</h2>
+                    <div class="text-right">
+                        <span id="m-type" class="badge" style="position: static;">Type</span>
+                    </div>
+                </div>
+                
+                <!-- AI Match Score Section -->
+                <div id="ai-result" class="hidden mb-4" style="background: linear-gradient(135deg, #F3E8FF 0%, #EDE9FE 100%); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid #DDD6FE;">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles" style="color: #7C3AED;"></i>
+                            <strong style="color: #5B21B6;">AI Compatibility</strong>
+                        </div>
+                        <span id="m-score" style="font-size: 1.5rem; font-weight: 800; color: #7C3AED;">0%</span>
+                    </div>
+                    <p id="m-reason" style="font-size: 0.85rem; color: #6D28D9; margin-top: 0.5rem;">Analyzing lifestyle match...</p>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0; background: #F8FAFC; padding: 1.25rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+                    <div><small class="text-muted">Breed</small><br><strong id="m-breed" style="font-size: 1rem;">-</strong></div>
+                    <div><small class="text-muted">Age</small><br><strong id="m-age" style="font-size: 1rem;">-</strong></div>
+                    <div><small class="text-muted">Gender</small><br><strong id="m-gender" style="font-size: 1rem;">-</strong></div>
+                    <div><small class="text-muted">Weight</small><br><strong id="m-weight" style="font-size: 1rem;">-</strong></div>
+                    <div><small class="text-muted">Price</small><br><strong id="m-price" style="font-size: 1.1rem; color: var(--secondary);">-</strong></div>
+                    <div><small class="text-muted">Temperament</small><br><strong id="m-temp" style="font-size: 1rem;">-</strong></div>
+                </div>
+                
+                <div class="badge-group mb-4">
+                    <span id="m-vax-badge" class="badge-sm vax hidden"><i class="fa-solid fa-syringe"></i> Vaccinated</span>
+                    <span id="m-trained-badge" class="badge-sm hidden"><i class="fa-solid fa-graduation-cap"></i> Trained</span>
+                    <span id="m-color-badge" class="badge-sm">Color</span>
+                </div>
+
+                <p id="m-desc" style="color: #4B5563; margin-bottom: 2rem; line-height: 1.7; font-size: 1rem;">Description...</p>
+                
+                <div class="grid gap-3" style="grid-template-columns: 1fr 1fr;">
+                    <button class="btn btn-primary w-full" onclick="app.router('adopt'); app.closeModal('detail-modal')">Adopt Me</button>
+                    <button id="m-fav-btn" class="btn btn-outline w-full" onclick="app.toggleFavoriteFromModal()"><i class="fa-regular fa-heart"></i> Save</button>
+                </div>
+                <button id="btn-ai-scan" class="btn btn-ai w-full mt-3" onclick="app.runAIScan()">
+                    <i class="fa-solid fa-robot"></i> AI Compatibility Scan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAV -->
+    <header>
+        <div class="container flex justify-between items-center">
+            <div class="flex items-center gap-2" style="font-weight: 800; font-size: 1.4rem; color: var(--primary); text-decoration: none; cursor: pointer;" onclick="app.router('marketplace')">
+                <i class="fa-solid fa-paw" style="color: var(--accent);"></i> Pet AI
+            </div>
+            <nav class="hidden" id="desktop-nav" style="display:flex; gap:0.5rem;">
+                <button class="nav-item active" onclick="app.router('marketplace')">Marketplace</button>
+                <button class="nav-item" onclick="app.router('adopt')">Adopt</button>
+                <button class="nav-item" onclick="app.router('health-check')">Health Check</button>
+                <button class="nav-item" onclick="app.router('journal')">Journal</button>
+                <button class="nav-item" onclick="app.router('map')">Vet Map</button>
+                <button class="nav-item" id="nav-profile" onclick="app.router('profile')">Profile</button>
+            </nav>
+            
+            <div id="nav-avatar" class="hidden" onclick="app.router('profile')" style="cursor: pointer;">
+                <img src="" id="nav-avatar-img" style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            </div>
+
+            <div id="auth-buttons">
+                <button class="btn btn-primary" onclick="app.router('auth')">Login</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        
+        <!-- VIEW: AUTH -->
+        <section id="view-auth" class="container view-section hidden">
+            <div class="card" style="max-width: 420px; margin: 5rem auto; padding: 3rem; border-top: 6px solid var(--accent);">
+                <div class="text-center mb-4">
+                    <i class="fa-solid fa-user-circle" style="font-size: 3rem; color: var(--text-light);"></i>
+                </div>
+                <h2 class="text-center mb-4" style="color: var(--primary);">Welcome Back</h2>
+                <label class="input-label">Email Address</label>
+                <input type="email" class="input-field mb-4" id="login-email" placeholder="you@example.com">
+                <label class="input-label">Password</label>
+                <input type="password" class="input-field mb-4" id="login-pass" placeholder="••••••••">
+                <button class="btn btn-primary w-full" onclick="app.login()">Secure Login</button>
+                <p class="text-center mt-4" style="font-size: 0.9rem;">Don't have an account? <a href="#" onclick="alert('Mock Sign Up')" style="color: var(--accent); font-weight: 600;">Register</a></p>
+            </div>
+        </section>
+
+        <!-- VIEW: PROFILE -->
+        <section id="view-profile" class="container view-section hidden">
+            <div class="profile-header">
+                <input type="file" id="avatar-input" accept="image/*" hidden onchange="app.handleAvatarUpload(event)">
+                <div class="avatar-container" onclick="document.getElementById('avatar-input').click()" title="Click to Change Photo">
+                    <img id="profile-avatar-img" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="avatar-img">
+                    <div class="avatar-overlay">
+                        <i class="fa-solid fa-camera" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+                
+                <h2 id="profile-name" class="mb-4" style="color: var(--primary);">User Name</h2>
+                <p class="text-muted mb-4">Pet Parent Level 1</p>
+                
+                <div class="text-left" style="text-align: left; max-width: 500px; margin: 0 auto;">
+                    <label class="input-label">Full Name</label>
+                    <input type="text" class="input-field mb-4" value="User Name">
+                    
+                    <label class="input-label">Phone Number</label>
+                    <input type="tel" class="input-field mb-4" placeholder="+91 XXXXX XXXXX">
+                    
+                    <label class="input-label">City</label>
+                    <input type="text" class="input-field mb-4" placeholder="e.g. Mumbai">
+
+                    <label class="input-label">Bio / About Me</label>
+                    <textarea class="input-field mb-4" rows="3" placeholder="I love pets..."></textarea>
+
+                    <label class="input-label">Address</label>
+                    <textarea class="input-field mb-4" rows="2" placeholder="Full address..."></textarea>
+
+                    <div class="grid gap-4" style="grid-template-columns: 1fr 1fr;">
+                        <button class="btn btn-primary w-full" onclick="app.saveProfile()">Save Changes</button>
+                        <button class="btn btn-danger w-full" onclick="app.logout()">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: MARKETPLACE -->
+        <section id="view-marketplace" class="container view-section">
+            <div class="hero-section">
+                <h1 style="font-size: 3.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">Find Your Companion</h1>
+                <p class="text-muted" style="font-size: 1.2rem; max-width: 600px; margin: 0 auto;">Explore over 70+ verified pets waiting for a loving home. Healthy, vaccinated, and ready to play.</p>
+            </div>
+            
+            <div class="card mb-4" style="padding: 1.25rem; display: flex; gap: 1rem; align-items: center; border-radius: var(--radius-full);">
+                <div style="flex: 1; position: relative;">
+                    <i class="fa-solid fa-search" style="position: absolute; left: 20px; top: 18px; color: #9CA3AF;"></i>
+                    <input type="text" id="search-input" class="input-field" style="padding-left: 3rem; border-radius: var(--radius-full);" placeholder="Search by breed, name, or ID..." onkeyup="app.searchPets()">
+                </div>
+                <select class="input-field" id="filter-type" onchange="app.filterPets()" style="width: 180px; border-radius: var(--radius-full); cursor: pointer;">
+                    <option value="All">All Types</option>
+                    <option value="Dog">Dogs</option>
+                    <option value="Cat">Cats</option>
+                    <option value="Bird">Birds</option>
+                    <option value="Reptile">Reptiles</option>
+                </select>
+            </div>
+
+            <div id="pet-grid" class="pet-grid"></div>
+        </section>
+
+        <!-- VIEW: ADOPT -->
+        <section id="view-adopt" class="container view-section hidden">
+            <div class="card" style="max-width: 750px; margin: 2rem auto; padding: 3rem; border-top: 6px solid var(--secondary);">
+                <div class="text-center mb-4">
+                    <i class="fa-solid fa-house-chimney-heart" style="font-size: 3rem; color: var(--secondary);"></i>
+                </div>
+                <h2 class="text-center mb-4">Adoption Application</h2>
+                <p class="text-center text-muted mb-4">Please fill out this form carefully. We review applications within 24 hours.</p>
+                
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div>
+                        <label class="input-label">Housing Type</label>
+                        <select class="input-field mb-4"><option>Apartment</option><option>House with Yard</option><option>Condo</option></select>
+                    </div>
+                    <div>
+                        <label class="input-label">Yard Size</label>
+                        <select class="input-field mb-4"><option>No Yard</option><option>Small</option><option>Large</option></select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="input-label">Daily Alone Time (Hours)</label>
+                    <input type="number" class="input-field" placeholder="e.g. 4">
+                </div>
+
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div class="mb-4">
+                        <label class="input-label">Other Pets?</label>
+                        <select class="input-field"><option>No</option><option>Yes (Dogs)</option><option>Yes (Cats)</option><option>Yes (Others)</option></select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="input-label">Family Allergies?</label>
+                        <select class="input-field"><option>No</option><option>Yes (Pet Dander)</option><option>Yes (Food)</option></select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="input-label">Monthly Budget for Care</label>
+                    <select class="input-field"><option>Low (₹1k-2k)</option><option>Medium (₹2k-5k)</option><option>High (₹5k+)</option></select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="input-label">Why do you want to adopt?</label>
+                    <textarea class="input-field" rows="4" placeholder="Tell us about yourself..."></textarea>
+                </div>
+
+                <button class="btn btn-primary w-full" style="padding: 1rem;" onclick="app.showToast('Application Submitted Successfully!')">Submit Application</button>
+            </div>
+        </section>
+
+        <!-- VIEW: HEALTH CHECK -->
+        <section id="view-health-check" class="container view-section hidden">
+            <div class="card" style="max-width: 750px; margin: 2rem auto; padding: 3rem; border-top: 6px solid var(--danger);">
+                <h2 class="mb-4" style="color: var(--danger); display:flex; align-items:center; gap:0.5rem;">
+                    <i class="fa-solid fa-heart-pulse"></i> Pet Health Assessment
+                </h2>
+                <p class="text-muted mb-4">Assess your pet's current health status based on observable symptoms.</p>
+                
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div class="mb-4">
+                        <label class="input-label">Water Intake (24h)</label>
+                        <select class="input-field" id="h-water"><option>Normal</option><option>Decreased</option><option>Increased Excessively</option></select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="input-label">Stool Condition</label>
+                        <select class="input-field" id="h-stool"><option>Normal</option><option>Diarrhea</option><option>Constipated</option><option>Bloody</option></select>
+                    </div>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div class="mb-4">
+                        <label class="input-label">Breathing</label>
+                        <select class="input-field" id="h-breath"><option>None</option><option>Coughing / Wheezing</option><option>Shortness of Breath</option></select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="input-label">Gum Color</label>
+                        <select class="input-field" id="h-gums"><option>Pink (Healthy)</option><option>Pale / White</option><option>Blue / Grey</option><option>Bright Red</option></select>
+                    </div>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div class="mb-4">
+                        <label class="input-label">Energy Level</label>
+                        <select class="input-field" id="h-energy"><option>Normal</option><option>Lethargic (Sleeping more)</option><option>Hyperactive / Restless</option></select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="input-label">Physical Pain</label>
+                        <select class="input-field"><option>No</option><option>Limping</option><option>Sensitivity to touch</option></select>
+                    </div>
+                </div>
+
+                <button class="btn btn-danger w-full" onclick="app.analyzeHealth()">Analyze Health Status</button>
+                <div id="health-result" class="hidden mt-4" style="padding: 1.5rem; background: #FEF2F2; border-radius: var(--radius-md); border-left: 4px solid var(--danger);"></div>
+            </div>
+        </section>
+
+        <!-- VIEW: JOURNAL -->
+        <section id="view-journal" class="container view-section hidden">
+            <div class="card" style="max-width: 700px; margin: 2rem auto; padding: 2rem;">
+                <div class="flex justify-between items-center mb-4">
+                    <h2>My Pet Journal</h2>
+                    <button class="btn btn-primary" onclick="app.addJournal()"><i class="fa-solid fa-plus"></i> Add Entry</button>
+                </div>
+                <div id="journal-list"></div>
+            </div>
+        </section>
+
+        <!-- VIEW: MAP -->
+        <section id="view-map" class="view-section hidden" style="height: calc(100vh - 80px); position: relative; padding-top: 0;">
+            <div style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1000; width: 90%; max-width: 500px;">
+                <div class="card" style="padding: 8px; display: flex; gap: 10px; border-radius: var(--radius-full);">
+                    <div style="flex: 1; position: relative;">
+                        <i class="fa-solid fa-map-pin" style="position: absolute; left: 15px; top: 12px; color: var(--accent);"></i>
+                        <input type="text" id="map-search" class="input-field" style="padding-left: 2.5rem; border: none; background: transparent;" placeholder="Find Vet Clinic (City)...">
+                    </div>
+                    <button class="btn btn-primary" style="padding: 0.75rem 1.5rem; border-radius: var(--radius-full);" onclick="app.searchVets()">Search</button>
+                </div>
+            </div>
+            <div id="map" style="width: 100%; height: 100%; background: #e2e8f0;"></div>
+        </section>
+
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <script>
+        class Backend {
+            constructor() {
+                this.currentUser = JSON.parse(localStorage.getItem('petai_user')) || null;
+                
+                // --- BASE DATABASE (Same as before, plus new fields) ---
+                const rawPets = [
+                    // DOGS
+                    { id: 1, name: "Golden Retriever", type: "Dog", breed: "Retriever", age: "2 yrs", price: 25000, temp: "Friendly & Devoted", img: "https://images.unsplash.com/photo-1633722715463-d30f4f325e24?auto=format&fit=crop&w=500&q=60" },
+                    { id: 2, name: "French Bulldog", type: "Dog", breed: "Non-Sporting", age: "8 mo", price: 35000, temp: "Playful & Adaptable", img: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=500&q=60" },
+                    { id: 3, name: "German Shepherd", type: "Dog", breed: "Herding", age: "3 yrs", price: 22000, temp: "Loyal & Courageous", img: "https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?auto=format&fit=crop&w=500&q=60" },
+                    { id: 4, name: "Siberian Husky", type: "Dog", breed: "Working", age: "1.5 yrs", price: 40000, temp: "Outgoing & Mischievous", img: "https://images.unsplash.com/photo-1605568427561-40dd23c2acea?auto=format&fit=crop&w=500&q=60" },
+                    { id: 5, name: "Standard Poodle", type: "Dog", breed: "Non-Sporting", age: "4 yrs", price: 30000, temp: "Smart & Active", img: "https://images.unsplash.com/photo-1615751072497-5f5169febe17?auto=format&fit=crop&w=500&q=60" },
+                    { id: 6, name: "Beagle", type: "Dog", breed: "Hound", age: "2 yrs", price: 18000, temp: "Curious & Merry", img: "https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=500&q=60" },
+                    { id: 7, name: "Rottweiler", type: "Dog", breed: "Working", age: "2.5 yrs", price: 25000, temp: "Confident Guardian", img: "https://images.unsplash.com/photo-1567757610991-2b8d9a8c759?auto=format&fit=crop&w=500&q=60" },
+                    { id: 8, name: "Doberman Pinscher", type: "Dog", breed: "Working", age: "3 yrs", price: 28000, temp: "Fearless & Loyal", img: "https://images.unsplash.com/photo-15965569425557-828e9918f1c9?auto=format&fit=crop&w=500&q=60" },
+                    { id: 9, name: "Boxer", type: "Dog", breed: "Working", age: "1 yr", price: 20000, temp: "Fun-Loving & Energetic", img: "https://images.unsplash.com/photo-1546975493-e82e7bf110d6?auto=format&fit=crop&w=500&q=60" },
+                    { id: 10, name: "Dachshund", type: "Dog", breed: "Hound", age: "2 yrs", price: 15000, temp: "Clever & Stubborn", img: "https://images.unsplash.com/photo-1612195570316-5a4046c5052?auto=format&fit=crop&w=500&q=60" },
+                    { id: 11, name: "Shiba Inu", type: "Dog", breed: "Non-Sporting", age: "1 yr", price: 35000, temp: "Spirited & Alert", img: "https://images.unsplash.com/photo-1565524062436-32103c959c8a?auto=format&fit=crop&w=500&q=60" },
+                    { id: 12, name: "Great Dane", type: "Dog", breed: "Working", age: "3 yrs", price: 35000, temp: "Gentle Giant", img: "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=500&q=60" },
+                    { id: 13, name: "Pembroke Welsh Corgi", type: "Dog", breed: "Herding", age: "1.5 yrs", price: 32000, temp: "Affectionate & Smart", img: "https://images.unsplash.com/photo-1559264832-8e3913fa3f22?auto=format&fit=crop&w=500&q=60" },
+                    { id: 14, name: "Border Collie", type: "Dog", breed: "Herding", age: "2 yrs", price: 25000, temp: "Intelligent & Athletic", img: "https://images.unsplash.com/photo-1503256207526-0d5d80fa92f57?auto=format&fit=crop&w=500&q=60" },
+                    { id: 15, name: "Saint Bernard", type: "Dog", breed: "Working", age: "4 yrs", price: 38000, temp: "Calm & Patience", img: "https://images.unsplash.com/photo-1625316706791-7440a8846e27?auto=format&fit=crop&w=500&q=60" },
+                    { id: 16, name: "Labrador Retriever", type: "Dog", breed: "Retriever", age: "1 yr", price: 20000, temp: "Outgoing & Active", img: "https://images.unsplash.com/photo-1579213838058-0f0a3e39b711?auto=format&fit=crop&w=500&q=60" },
+                    { id: 17, name: "Cavalier King Charles", type: "Dog", breed: "Toy", age: "3 yrs", price: 45000, temp: "Affectionate & Gentle", img: "https://images.unsplash.com/photo-1612536057832-2ff7ead58194?auto=format&fit=crop&w=500&q=60" },
+                    { id: 18, name: "Shih Tzu", type: "Dog", breed: "Toy", age: "2 yrs", price: 25000, temp: "Charming & Loyal", img: "https://images.unsplash.com/photo-1494947665470-bdd90b709e73?auto=format&fit=crop&w=500&q=60" },
+                    { id: 19, name: "Chihuahua", type: "Dog", breed: "Toy", age: "4 yrs", price: 15000, temp: "Charming & Graceful", img: "https://images.unsplash.com/photo-1535941339077-2dd1c7963098?auto=format&fit=crop&w=500&q=60" },
+                    { id: 20, name: "Pug", type: "Dog", breed: "Toy", age: "2 yrs", price: 22000, temp: "Charming & Mischievous", img: "https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=500&q=60" },
+                    { id: 21, name: "Bernese Mountain Dog", type: "Dog", breed: "Working", age: "2 yrs", price: 45000, temp: "Good-Natured & Calm", img: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=500&q=60" },
+                    { id: 22, name: "Australian Shepherd", type: "Dog", breed: "Herding", age: "1.5 yrs", price: 28000, temp: "Smart & Work-Oriented", img: "https://images.unsplash.com/photo-1503256207526-0d5d80fa92f57?auto=format&fit=crop&w=500&q=60" },
+                    { id: 23, name: "Dalmatian", type: "Dog", breed: "Non-Sporting", age: "2 yrs", price: 18000, temp: "Energetic & Dignified", img: "https://images.unsplash.com/photo-1612195570316-5a4046c5052?auto=format&fit=crop&w=500&q=60" },
+                    { id: 24, name: "Bloodhound", type: "Dog", breed: "Hound", age: "3 yrs", price: 25000, temp: "Independent & Gentle", img: "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=60" },
+                    { id: 25, name: "Newfoundland", type: "Dog", breed: "Working", age: "2 yrs", price: 40000, temp: "Sweet & Patient", img: "https://images.unsplash.com/photo-1535941339077-2dd1c7963098?auto=format&fit=crop&w=500&q=60" },
+
+                    // CATS
+                    { id: 26, name: "Maine Coon", type: "Cat", breed: "Longhair", age: "4 yrs", price: 35000, temp: "Gentle & Friendly", img: "https://images.unsplash.com/photo-1533738363-b7f9a48b9d3?auto=format&fit=crop&w=500&q=60" },
+                    { id: 27, name: "Persian", type: "Cat", breed: "Longhair", age: "2 yrs", price: 25000, temp: "Quiet & Sweet", img: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=500&q=60" },
+                    { id: 28, name: "Siamese", type: "Cat", breed: "Shorthair", age: "3 yrs", price: 22000, temp: "Social & Vocal", img: "https://images.unsplash.com/photo-1513245543132-31f507417b26?auto=format&fit=crop&w=500&q=60" },
+                    { id: 29, name: "Ragdoll", type: "Cat", breed: "Longhair", age: "2 yrs", price: 38000, temp: "Docile & Affectionate", img: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=500&q=60" },
+                    { id: 30, name: "Bengal", type: "Cat", breed: "Shorthair", age: "1 yr", price: 45000, temp: "Energetic & Confident", img: "https://images.unsplash.com/photo-1513245543132-31f507417b26?auto=format&fit=crop&w=500&q=60" },
+                    { id: 31, name: "Sphynx", type: "Cat", breed: "Hairless", age: "2 yrs", price: 50000, temp: "Extroverted & Active", img: "https://images.unsplash.com/photo-1595433707802-6b26d635b414?auto=format&fit=crop&w=500&q=60" },
+                    { id: 32, name: "Scottish Fold", type: "Cat", breed: "Medium", age: "1.5 yrs", price: 30000, temp: "Sweet & Gentle", img: "https://images.unsplash.com/photo-1615793540233-389998258d1c?auto=format&fit=crop&w=500&q=60" },
+                    { id: 33, name: "British Shorthair", type: "Cat", breed: "Medium", age: "3 yrs", price: 28000, temp: "Easygoing & Calm", img: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=500&q=60" },
+                    { id: 34, name: "Abyssinian", type: "Cat", breed: "Shorthair", age: "2 yrs", price: 32000, temp: "Active & Curious", img: "https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?auto=format&fit=crop&w=500&q=60" },
+                    { id: 35, name: "Russian Blue", type: "Cat", breed: "Shorthair", age: "2.5 yrs", price: 30000, temp: "Shy & Loyal", img: "https://images.unsplash.com/photo-1574158622682-e40e698810f5?auto=format&fit=crop&w=500&q=60" },
+                    { id: 36, name: "Savannah", type: "Cat", breed: "Hybrid", age: "1 yr", price: 80000, temp: "Adventurous & Loyal", img: "https://images.unsplash.com/photo-1513245543132-31f507417b26?auto=format&fit=crop&w=500&q=60" },
+                    { id: 37, name: "Norwegian Forest", type: "Cat", breed: "Longhair", age: "2 yrs", price: 25000, temp: "Friendly & Calm", img: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=500&q=60" },
+                    { id: 38, name: "American Shorthair", type: "Cat", breed: "Medium", age: "4 yrs", price: 20000, temp: "Easygoing & Loving", img: "https://images.unsplash.com/photo-1533738363-b7f9a48b9d3?auto=format&fit=crop&w=500&q=60" },
+                    { id: 39, name: "Oriental Shorthair", type: "Cat", breed: "Shorthair", age: "1 yr", price: 22000, temp: "Social & Chatty", img: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=500&q=60" },
+                    { id: 40, name: "Exotic Shorthair", type: "Cat", breed: "Medium", age: "2 yrs", price: 30000, temp: "Quiet & Sweet", img: "https://images.unsplash.com/photo-1595433707802-6b26d635b414?auto=format&fit=crop&w=500&q=60" },
+
+                    // BIRDS
+                    { id: 41, name: "Blue Macaw", type: "Bird", breed: "Parrot", age: "6 yrs", price: 200000, temp: "Intelligent & Loud", img: "https://images.unsplash.com/photo-1552728089-57bdde30beb8?auto=format&fit=crop&w=500&q=60" },
+                    { id: 42, name: "Cockatiel", type: "Bird", breed: "Cockatoo", age: "2 yrs", price: 5000, temp: "Gentle & Social", img: "https://images.unsplash.com/photo-1552586017-3f944a1a8483?auto=format&fit=crop&w=500&q=60" },
+                    { id: 43, name: "African Grey", type: "Bird", breed: "Parrot", age: "5 yrs", price: 180000, temp: "Sensitive & Smart", img: "https://images.unsplash.com/photo-1552728089-57bdde30beb8?auto=format&fit=crop&w=500&q=60" },
+                    { id: 44, name: "Budgerigar", type: "Bird", breed: "Parakeet", age: "1 yr", price: 1200, temp: "Playful & Active", img: "https://images.unsplash.com/photo-1592613463766-9b560d2ba3a2?auto=format&fit=crop&w=500&q=60" },
+                    { id: 45, name: "Sulphur-Crested Cockatoo", type: "Bird", breed: "Parrot", age: "4 yrs", price: 150000, temp: "Affectionate & Demanding", img: "https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=500&q=60" },
+                    { id: 46, name: "Fischer's Lovebird", type: "Bird", breed: "Parrot", age: "1.5 yrs", price: 3000, temp: "Social & Playful", img: "https://images.unsplash.com/photo-1552728089-57bdde30beb8?auto=format&fit=crop&w=500&q=60" },
+                    { id: 47, name: "Sun Conure", type: "Bird", breed: "Parrot", age: "2 yrs", price: 12000, temp: "Clownish & Vibrant", img: "https://images.unsplash.com/photo-1551085254-96b7556d288e?auto=format&fit=crop&w=500&q=60" },
+                    { id: 48, name: "Zebra Finch", type: "Bird", breed: "Small", age: "1 yr", price: 800, temp: "Active & Cheerful", img: "https://images.unsplash.com/photo-1444464666168-49d633b86797?auto=format&fit=crop&w=500&q=60" },
+                    { id: 49, name: "Eclectus Parrot", type: "Bird", breed: "Parrot", age: "3 yrs", price: 100000, temp: "Calm & Intelligent", img: "https://images.unsplash.com/photo-1552728089-57bdde30beb8?auto=format&fit=crop&w=500&q=60" },
+                    { id: 50, name: "Quaker Parakeet", type: "Bird", breed: "Parrot", age: "2 yrs", price: 8000, temp: "Comical & Social", img: "https://images.unsplash.com/photo-1592613463766-9b560d2ba3a2?auto=format&fit=crop&w=500&q=60" },
+
+                    // REPTILES
+                    { id: 51, name: "Ball Python", type: "Reptile", breed: "Snake", age: "2 yrs", price: 10000, temp: "Docile & Shy", img: "https://images.unsplash.com/photo-1531386151447-fd76ad50012f?auto=format&fit=crop&w=500&q=60" },
+                    { id: 52, name: "Corn Snake", type: "Reptile", breed: "Snake", age: "1 yr", price: 5000, temp: "Relaxed & Curious", img: "https://images.unsplash.com/photo-1531386151447-fd76ad50012f?auto=format&fit=crop&w=500&q=60" },
+                    { id: 53, name: "Bearded Dragon", type: "Reptile", breed: "Lizard", age: "2 yrs", price: 8000, temp: "Calm & Friendly", img: "https://images.unsplash.com/photo-1562877082758-b506268f9a85?auto=format&fit=crop&w=500&q=60" },
+                    { id: 54, name: "Leopard Gecko", type: "Reptile", breed: "Lizard", age: "1 yr", price: 4500, temp: "Nocturnal & Gentle", img: "https://images.unsplash.com/photo-1607664658247-d66e4b0aff6?auto=format&fit=crop&w=500&q=60" },
+                    { id: 55, name: "Green Iguana", type: "Reptile", breed: "Lizard", age: "3 yrs", price: 6000, temp: "Herbivore & Active", img: "https://images.unsplash.com/photo-1617490170384-6e4f76e47dd6?auto=format&fit=crop&w=500&q=60" },
+                    { id: 56, name: "Panther Chameleon", type: "Reptile", breed: "Lizard", age: "1.5 yrs", price: 12000, temp: "Solitary & Colorful", img: "https://images.unsplash.com/photo-1504454571186-7ec39789003d?auto=format&fit=crop&w=500&q=60" },
+                    { id: 57, name: "Red Eared Slider", type: "Reptile", breed: "Turtle", age: "3 yrs", price: 2000, temp: "Aquatic & Hardy", img: "https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?auto=format&fit=crop&w=500&q=60" },
+                    { id: 58, name: "Star Tortoise", type: "Reptile", breed: "Turtle", age: "5 yrs", price: 5500, temp: "Slow & Peaceful", img: "https://images.unsplash.com/photo-1593221646938-4d528a5c8e6f?auto=format&fit=crop&w=500&q=60" },
+                    { id: 59, name: "Crested Gecko", type: "Reptile", breed: "Lizard", age: "2 yrs", price: 6000, temp: "Arboreal & Jumpy", img: "https://images.unsplash.com/photo-1552168324-d612d77725e3?auto=format&fit=crop&w=500&q=60" },
+                    { id: 60, name: "Red Tail Boa", type: "Reptile", breed: "Snake", age: "2 yrs", price: 15000, temp: "Ambush Predator", img: "https://images.unsplash.com/photo-1531386151447-fd76ad50012f?auto=format&fit=crop&w=500&q=60" },
+                    { id: 61, name: "Golden Hamster", type: "Exotic", breed: "Rodent", age: "6 mo", price: 600, temp: "Active & Solitary", img: "https://images.unsplash.com/photo-1425082661705-1834bfd09dca?auto=format&fit=crop&w=500&q=60" },
+                    { id: 62, name: "Guinea Pig", type: "Exotic", breed: "Rodent", age: "1 yr", price: 1500, temp: "Social & Vocal", img: "https://images.unsplash.com/photo-1585110396000-c9f653dd1d0c?auto=format&fit=crop&w=500&q=60" },
+                    { id: 63, name: "Holland Lop Rabbit", type: "Exotic", breed: "Mammal", age: "2 yrs", price: 4000, temp: "Gentle & Quiet", img: "https://images.unsplash.com/photo-1585110396000-c9f653dd1d0c?auto=format&fit=crop&w=500&q=60" },
+                    { id: 64, name: "Ferret", type: "Exotic", breed: "Mammal", age: "1.5 yrs", price: 8000, temp: "Playful & Curious", img: "https://images.unsplash.com/photo-1556789756-69a704633696?auto=format&fit=crop&w=500&q=60" },
+                    { id: 65, name: "Chinchilla", type: "Exotic", breed: "Rodent", age: "2 yrs", price: 12000, temp: "Shy & Soft", img: "https://images.unsplash.com/photo-1520596589584-855d2f3a8b3b?auto=format&fit=crop&w=500&q=60" },
+                    { id: 66, name: "Axolotl", type: "Exotic", breed: "Amphibian", age: "1 yr", price: 4500, temp: "Aquatic & Unique", img: "https://images.unsplash.com/photo-1597633425716-5430d6b1a5e5?auto=format&fit=crop&w=500&q=60" },
+                    { id: 67, name: "Sugar Glider", type: "Exotic", breed: "Marsupial", age: "1 yr", price: 18000, temp: "Nocturnal & Bonding", img: "https://images.unsplash.com/photo-1548767797-d8c844fa1afe8?auto=format&fit=crop&w=500&q=60" },
+                    { id: 68, name: "Hedgehog", type: "Exotic", breed: "Insectivore", age: "8 mo", price: 7000, temp: "Solitary & Curious", img: "https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?auto=format&fit=crop&w=500&q=60" },
+                    { id: 69, name: "Tokay Gecko", type: "Reptile", breed: "Lizard", age: "1 yr", price: 3500, temp: "Nocturnal & Vocal", img: "https://images.unsplash.com/photo-1607664658247-d66e4b0aff6?auto=format&fit=crop&w=500&q=60" },
+                    { id: 70, name: "Blue Tongue Skink", type: "Reptile", breed: "Lizard", age: "2 yrs", price: 9000, temp: "Docile & Slow", img: "https://images.unsplash.com/photo-1617490170384-6e4f76e47dd6?auto=format&fit=crop&w=500&q=60" }
+                ];
+                
+                // --- DATA AUGMENTATION (Adding Richer Data) ---
+                this.pets = rawPets.map(p => {
+                    const genders = ['Male', 'Female'];
+                    const colors = ['Black', 'White', 'Brown', 'Golden', 'Grey', 'Mixed', 'Spotted'];
+                    const randomGender = genders[Math.floor(Math.random() * genders.length)];
+                    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                    const randomWeight = (Math.random() * (30 - 1) + 1).toFixed(1); // 1-30kg
+                    const isVax = Math.random() > 0.2;
+                    const isTrained = Math.random() > 0.5;
+
+                    // Generate 3 image URLs using Unsplash source keywords (simulated gallery)
+                    // Note: Using sig parameters to force distinct caching in demo
+                    const gallery = [
+                        p.img,
+                        `https://source.unsplash.com/600x400/?${p.type},${p.breed}&sig=1`,
+                        `https://source.unsplash.com/600x400/?${p.type},${p.breed}&sig=2`
+                    ];
+
+                    return {
+                        ...p,
+                        gender: randomGender,
+                        weight: `${randomWeight} kg`,
+                        color: randomColor,
+                        vaccinated: isVax,
+                        trained: isTrained,
+                        gallery: gallery
+                    };
+                });
+                
+                this.journal = JSON.parse(localStorage.getItem('petai_journal')) || [];
+                this.favorites = JSON.parse(localStorage.getItem('petai_favorites')) || [];
+                
+                // --- EXPANDED VET CLINIC DATABASE (15+ Real Locations) ---
+                this.clinics = [
+                    // DELHI NCR
+                    { name: "Saket Pet Hospital", lat: 28.5245, lng: 77.2066, city: "New Delhi" },
+                    { name: "Max Vets (GK)", lat: 28.5455, lng: 77.2552, city: "New Delhi" },
+                    { name: "Vets For Pets (Noida)", lat: 28.5784, lng: 77.3286, city: "Noida" },
+                    { name: "Dr. Dog's Clinic", lat: 28.6288, lng: 77.2091, city: "New Delhi" },
+                    { name: "CCS Veterinary Hospital", lat: 28.6315, lng: 77.2167, city: "New Delhi" },
+                    
+                    // MUMBAI
+                    { name: "Bandra Veterinary Clinic", lat: 19.0599, lng: 72.8295, city: "Mumbai" },
+                    { name: "Wiggles My Vet", lat: 19.1194, lng: 72.8464, city: "Mumbai" },
+                    { name: "Animals Matter To Me", lat: 19.0760, lng: 72.8777, city: "Mumbai" },
+                    
+                    // BANGALORE
+                    { name: "Cessna Lifeline", lat: 12.9716, lng: 77.5946, city: "Bangalore" },
+                    { name: "Maruthi Vet Clinic", lat: 12.9352, lng: 77.6245, city: "Bangalore" },
+                    { name: "Govt Veterinary Hospital", lat: 12.9791, lng: 77.5917, city: "Bangalore" },
+                    
+                    // HYDERABAD
+                    { name: "Blue Cross Veterinary Hospital", lat: 17.4326, lng: 78.4071, city: "Hyderabad" },
+                    { name: "Paws & Claws Clinic", lat: 17.4261, lng: 78.3913, city: "Hyderabad" },
+                    
+                    // CHENNAI
+                    { name: "Madras Veterinary College", lat: 13.0827, lng: 80.2707, city: "Chennai" },
+                    { name: "TANUVAS Pet Clinic", lat: 13.0653, lng: 80.2576, city: "Chennai" },
+                    
+                    // KOLKATA
+                    { name: "Kolkata Veterinary College", lat: 22.5726, lng: 88.3639, city: "Kolkata" },
+                    
+                    // PUNE
+                    { name: "Comfort Pet Clinic", lat: 18.5204, lng: 73.8567, city: "Pune" }
+                ];
+            }
+            
+            saveJournal(entry) { this.journal.unshift(entry); localStorage.setItem('petai_journal', JSON.stringify(this.journal)); return this.journal; }
+            getJournal() { return this.journal; }
+            
+            toggleFavorite(id) {
+                if(this.favorites.includes(id)) {
+                    this.favorites = this.favorites.filter(favId => favId !== id);
+                } else {
+                    this.favorites.push(id);
+                }
+                localStorage.setItem('petai_favorites', JSON.stringify(this.favorites));
+                return this.favorites.includes(id);
+            }
+            isFavorite(id) { return this.favorites.includes(id); }
+        }
+
+        const db = new Backend();
+
+        const app = {
+            state: { pets: [], map: null, mapMarkers: [], currentPet: null, currentImgIndex: 0 },
+
+            init: async () => {
+                document.getElementById('desktop-nav').classList.remove('hidden');
+                app.checkUserUI();
+                app.loadUserProfile();
+                app.state.pets = db.pets;
+                app.renderGrid(app.state.pets);
+                app.renderJournal();
+                app.initMap();
+            },
+
+            router: (viewId) => {
+                document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                document.getElementById(`view-${viewId}`).classList.remove('hidden');
+                
+                const navs = Array.from(document.querySelectorAll('.nav-item'));
+                const targetNav = navs.find(el => el.getAttribute('onclick').includes(viewId));
+                if(targetNav) targetNav.classList.add('active');
+
+                if(viewId === 'map') setTimeout(() => app.state.map.invalidateSize(), 200);
+            },
+
+            /* --- AUTH --- */
+            login: () => {
+                const email = document.getElementById('login-email').value;
+                if(email) {
+                    db.currentUser = { name: "Pet Lover", email: email };
+                    localStorage.setItem('petai_user', JSON.stringify(db.currentUser));
+                    app.checkUserUI();
+                    app.router('marketplace');
+                    app.showToast('Welcome back! Logged in successfully.');
+                }
+            },
+            logout: () => {
+                db.currentUser = null;
+                localStorage.removeItem('petai_user');
+                app.checkUserUI();
+                app.router('auth');
+                app.showToast('You have been logged out.');
+            },
+            checkUserUI: () => {
+                const authBtns = document.getElementById('auth-buttons');
+                const navAvatar = document.getElementById('nav-avatar');
+                if(db.currentUser) {
+                    authBtns.classList.add('hidden');
+                    navAvatar.classList.remove('hidden');
+                } else {
+                    authBtns.classList.remove('hidden');
+                    navAvatar.classList.add('hidden');
+                }
+            },
+
+            /* --- PROFILE --- */
+            handleAvatarUpload: (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        localStorage.setItem('petai_user_avatar', e.target.result);
+                        document.getElementById('profile-avatar-img').src = e.target.result;
+                        document.getElementById('nav-avatar-img').src = e.target.result;
+                        app.showToast('Profile photo updated!');
+                    }
+                    reader.readAsDataURL(file);
+                }
+            },
+            saveProfile: () => {
+                app.showToast('Profile saved successfully!');
+            },
+            loadUserProfile: () => {
+                const savedAvatar = localStorage.getItem('petai_user_avatar');
+                if(savedAvatar) {
+                    document.getElementById('profile-avatar-img').src = savedAvatar;
+                    document.getElementById('nav-avatar-img').src = savedAvatar;
+                }
+            },
+
+            /* --- MARKETPLACE --- */
+            renderGrid: (data) => {
+                const container = document.getElementById('pet-grid');
+                container.innerHTML = '';
+                data.forEach(p => {
+                    const isFav = db.isFavorite(p.id);
+                    const favClass = isFav ? 'active' : '';
+                    const favIcon = isFav ? 'fa-solid' : 'fa-regular';
+                    
+                    container.innerHTML += `
+                        <div class="card pet-card">
+                            <button class="fav-btn ${favClass}" onclick="event.stopPropagation(); app.toggleFavorite(${p.id}, this)">
+                                <i class="${favIcon} fa-heart"></i>
+                            </button>
+                            <div class="pet-img-wrapper" onclick="app.openDetail(${p.id})">
+                                <img src="${p.img}" class="pet-img">
+                                <div class="badge">${p.type}</div>
+                            </div>
+                            <div class="pet-card-body">
+                                <div class="flex justify-between items-center mb-1">
+                                    <h3 style="font-weight: 700; color: var(--primary); font-size: 1.1rem;">${p.name}</h3>
+                                    <span style="font-size: 0.8rem; color: var(--text-muted);">${p.gender}</span>
+                                </div>
+                                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">${p.breed}</p>
+                                <div class="flex justify-between items-center">
+                                    <span style="font-weight:700; color: var(--text-main); font-size: 1rem;">₹${p.price.toLocaleString()}</span>
+                                    <button class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="app.openDetail(${p.id})">View</button>
+                                </div>
+                            </div>
+                        </div>`;
+                });
+            },
+
+            searchPets: () => {
+                const term = document.getElementById('search-input').value.toLowerCase();
+                const type = document.getElementById('filter-type').value;
+                const filtered = app.state.pets.filter(p => {
+                    const matchesTerm = p.name.toLowerCase().includes(term) || p.breed.toLowerCase().includes(term);
+                    const matchesType = type === 'All' || p.type === type;
+                    return matchesTerm && matchesType;
+                });
+                app.renderGrid(filtered);
+            },
+            filterPets: () => { app.searchPets(); },
+
+            /* --- FAVORITES --- */
+            toggleFavorite: (id, btnElement) => {
+                const isFav = db.toggleFavorite(id);
+                // Update UI
+                const icon = btnElement.querySelector('i');
+                if(isFav) {
+                    btnElement.classList.add('active');
+                    icon.classList.remove('fa-regular');
+                    icon.classList.add('fa-solid');
+                    app.showToast('Added to favorites');
+                } else {
+                    btnElement.classList.remove('active');
+                    icon.classList.remove('fa-solid');
+                    icon.classList.add('fa-regular');
+                    app.showToast('Removed from favorites');
+                }
+            },
+            toggleFavoriteFromModal: () => {
+                if(!app.state.currentPet) return;
+                const id = app.state.currentPet.id;
+                const isFav = db.toggleFavorite(id);
+                
+                const btn = document.getElementById('m-fav-btn');
+                if(isFav) {
+                    btn.innerHTML = '<i class="fa-solid fa-heart"></i> Saved';
+                    btn.classList.remove('btn-outline');
+                    btn.style.borderColor = 'var(--danger)';
+                    btn.style.color = 'var(--danger)';
+                } else {
+                    btn.innerHTML = '<i class="fa-regular fa-heart"></i> Save';
+                    btn.classList.add('btn-outline');
+                    btn.style.borderColor = 'var(--border-color)';
+                    btn.style.color = 'var(--text-main)';
+                }
+                // Re-render grid in background to reflect changes
+                app.renderGrid(app.state.pets);
+            },
+
+            /* --- AI SCANNER --- */
+            runAIScan: () => {
+                const resultBox = document.getElementById('ai-result');
+                const btn = document.getElementById('btn-ai-scan');
+                const scoreEl = document.getElementById('m-score');
+                const reasonEl = document.getElementById('m-reason');
+                const pet = app.state.currentPet;
+
+                // UI Loading State
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Scanning...';
+                btn.disabled = true;
+                resultBox.classList.remove('hidden');
+                scoreEl.innerText = "0%";
+                reasonEl.innerText = "Analyzing temperament against lifestyle profile...";
+
+                // Simulate AI Processing Delay
+                setTimeout(() => {
+                    // Mock AI Logic
+                    const scores = [88, 92, 95, 98, 85, 90];
+                    const score = scores[Math.floor(Math.random() * scores.length)];
+                    const reasons = [
+                        "High energy levels match your active lifestyle.",
+                        "Calm demeanor fits perfectly for apartment living.",
+                        "Low maintenance requirements suit your busy schedule.",
+                        "Affectionate nature is great for families."
+                    ];
+                    const reason = reasons[Math.floor(Math.random() * reasons.length)];
+
+                    // Update UI
+                    scoreEl.innerText = `${score}%`;
+                    reasonEl.innerText = reason;
+                    btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Re-Scan';
+                    btn.disabled = false;
+                    
+                    // Add glow animation
+                    resultBox.style.animation = "pulse 0.5s ease-in-out";
+                    setTimeout(() => resultBox.style.animation = "", 500);
+                    
+                }, 1500);
+            },
+
+            /* --- GALLERY --- */
+            setMainImage: (src, index) => {
+                const mainImg = document.getElementById('m-img');
+                mainImg.style.opacity = '0.5';
+                setTimeout(() => {
+                    mainImg.src = src;
+                    app.state.currentImgIndex = index;
+                    mainImg.style.opacity = '1';
+                    
+                    // Update thumbs active state
+                    document.querySelectorAll('.gallery-thumb').forEach((t, i) => {
+                        if(i === index) t.classList.add('active');
+                        else t.classList.remove('active');
+                    });
+                }, 200);
+            },
+            nextImage: () => {
+                const pet = app.state.currentPet;
+                const nextIndex = (app.state.currentImgIndex + 1) % pet.gallery.length;
+                app.setMainImage(pet.gallery[nextIndex], nextIndex);
+            },
+
+            /* --- MODAL --- */
+            openDetail: (id) => {
+                const p = app.state.pets.find(x => x.id === id);
+                if(!p) return;
+                app.state.currentPet = p;
+                app.state.currentImgIndex = 0;
+
+                // Reset AI Scan
+                document.getElementById('ai-result').classList.add('hidden');
+                document.getElementById('btn-ai-scan').innerHTML = '<i class="fa-solid fa-robot"></i> AI Compatibility Scan';
+
+                // Main Image
+                document.getElementById('m-img').src = p.gallery[0];
+
+                // Gallery Thumbs
+                const galleryContainer = document.getElementById('m-gallery');
+                galleryContainer.innerHTML = '';
+                p.gallery.forEach((imgSrc, idx) => {
+                    const activeClass = idx === 0 ? 'active' : '';
+                    galleryContainer.innerHTML += `<img src="${imgSrc}" class="gallery-thumb ${activeClass}" onclick="app.setMainImage('${imgSrc}', ${idx})">`;
+                });
+
+                // Text Data
+                document.getElementById('m-name').innerText = p.name;
+                document.getElementById('m-type').innerText = p.type;
+                document.getElementById('m-breed').innerText = p.breed;
+                document.getElementById('m-age').innerText = p.age;
+                document.getElementById('m-price').innerText = '₹' + p.price.toLocaleString();
+                document.getElementById('m-temp').innerText = p.temp;
+                
+                // Richer Data
+                document.getElementById('m-gender').innerText = p.gender;
+                document.getElementById('m-weight').innerText = p.weight;
+                document.getElementById('m-color-badge').innerText = p.color;
+
+                // Badges
+                const vaxBadge = document.getElementById('m-vax-badge');
+                if(p.vaccinated) vaxBadge.classList.remove('hidden'); else vaxBadge.classList.add('hidden');
+                
+                const trainBadge = document.getElementById('m-trained-badge');
+                if(p.trained) trainBadge.classList.remove('hidden'); else trainBadge.classList.add('hidden');
+
+                // Description
+                document.getElementById('m-desc').innerText = `The ${p.name} (${p.breed}) is a wonderful companion known for being ${p.temp.toLowerCase()}. This pet is in excellent health and ready for a loving home.`;
+
+                // Fav Button State
+                const favBtn = document.getElementById('m-fav-btn');
+                if(db.isFavorite(p.id)) {
+                    favBtn.innerHTML = '<i class="fa-solid fa-heart"></i> Saved';
+                    favBtn.style.borderColor = 'var(--danger)';
+                    favBtn.style.color = 'var(--danger)';
+                } else {
+                    favBtn.innerHTML = '<i class="fa-regular fa-heart"></i> Save';
+                    favBtn.style.borderColor = 'var(--border-color)';
+                    favBtn.style.color = 'var(--text-main)';
+                }
+
+                document.getElementById('detail-modal').classList.add('active');
+            },
+            closeModal: (id) => { document.getElementById(id).classList.remove('active'); },
+            openContact: () => { document.getElementById('contact-modal').classList.add('active'); },
+
+            /* --- JOURNAL --- */
+            renderJournal: () => {
+                const list = db.getJournal();
+                const container = document.getElementById('journal-list');
+                if(list.length === 0) { container.innerHTML = '<div style="text-align:center; padding:2rem; color:var(--text-muted); background:#F8FAFC; border-radius:var(--radius-md);">No journal entries yet. Start documenting today!</div>'; return; }
+                container.innerHTML = list.map(e => `
+                    <div style="border-left:4px solid var(--accent); background:white; padding:1.25rem; margin-bottom:1rem; box-shadow:var(--shadow-sm); border-radius:0 var(--radius-md) var(--radius-md) 0;">
+                        <div class="flex justify-between items-center mb-2">
+                            <small style="color:var(--text-muted); font-weight:600; text-transform:uppercase; font-size:0.75rem;">${e.date}</small>
+                        </div>
+                        <p style="color:var(--text-main); line-height:1.5;">${e.note}</p>
+                    </div>
+                `).join('');
+            },
+            addJournal: () => {
+                if(!db.currentUser) return app.showToast("Please Login first");
+                const note = prompt("Write your journal entry:");
+                if(note) {
+                    db.saveJournal({date: new Date().toLocaleDateString(), note: note});
+                    app.renderJournal();
+                    app.showToast('Entry saved to journal.');
+                }
+            },
+
+            /* --- HEALTH --- */
+            analyzeHealth: () => {
+                const water = document.getElementById('h-water').value;
+                const stool = document.getElementById('h-stool').value;
+                const gums = document.getElementById('h-gums').value;
+                
+                let risk = "Low";
+                if(water !== 'Normal' || stool !== 'Normal' || gums !== 'Pink (Healthy)') risk = "High";
+                
+                const resDiv = document.getElementById('health-result');
+                resDiv.classList.remove('hidden');
+                
+                if(risk === "High") {
+                    resDiv.innerHTML = `<h3 style="color:var(--danger); margin-bottom:0.5rem;"><i class="fa-solid fa-exclamation-triangle"></i> Attention Required</h3><p>Based on the symptoms (Water, Stool, Gums), we recommend visiting a veterinarian immediately for a checkup.</p>`;
+                } else {
+                    resDiv.innerHTML = `<h3 style="color:var(--secondary); margin-bottom:0.5rem;"><i class="fa-solid fa-check-circle"></i> Looks Good</h3><p>The indicators seem normal. However, if you notice any behavioral changes, consult a vet.</p>`;
+                }
+            },
+
+            /* --- MAP --- */
+            initMap: () => {
+                if(app.state.map) return;
+                // Centered on India
+                app.state.map = L.map('map').setView([20.5937, 78.9629], 5);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(app.state.map);
+                
+                // Custom Icon HTML for better look
+                const vetIcon = L.divIcon({
+                    className: 'custom-div-icon',
+                    html: `<div style="background-color:var(--danger); width:16px; height:16px; border-radius:50%; border:2px solid white; box-shadow:0 2px 4px rgba(0,0,0,0.3);"></div>`,
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8]
+                });
+
+                db.clinics.forEach(c => {
+                    const m = L.marker([c.lat, c.lng], {icon: vetIcon}).addTo(app.state.map);
+                    m.bindPopup(`<span class="map-popup-title">${c.name}</span><div class="map-popup-body">${c.city}</div>`);
+                    app.state.mapMarkers.push({marker: m, data: c});
+                });
+            },
+
+            searchVets: () => {
+                const term = document.getElementById('map-search').value.toLowerCase();
+                // Clear current markers visually by removing layer, but we keep data
+                app.state.mapMarkers.forEach(m => app.state.map.removeLayer(m.marker));
+                app.state.mapMarkers = [];
+
+                const results = db.clinics.filter(c => c.name.toLowerCase().includes(term) || c.city.toLowerCase().includes(term));
+                
+                if(results.length > 0) {
+                    const vetIcon = L.divIcon({
+                        className: 'custom-div-icon',
+                        html: `<div style="background-color:var(--secondary); width:16px; height:16px; border-radius:50%; border:2px solid white; box-shadow:0 2px 4px rgba(0,0,0,0.3);"></div>`,
+                        iconSize: [16, 16],
+                        iconAnchor: [8, 8]
+                    });
+
+                    // Fit bounds
+                    const bounds = L.latLngBounds();
+                    results.forEach(c => {
+                        const m = L.marker([c.lat, c.lng], {icon: vetIcon}).addTo(app.state.map).bindPopup(`<span class="map-popup-title">${c.name}</span><div class="map-popup-body">${c.city}</div>`).openPopup();
+                        app.state.mapMarkers.push({marker: m, data: c});
+                        bounds.extend([c.lat, c.lng]);
+                    });
+                    app.state.map.fitBounds(bounds, {padding: [50, 50]});
+                    app.showToast(`Found ${results.length} clinic(s)`);
+                } else {
+                    app.showToast('No clinics found matching your search.');
+                }
+            },
+
+            showToast: (msg) => {
+                const t = document.createElement('div');
+                t.className = 'toast'; 
+                t.innerHTML = `<i class="fa-solid fa-bell"></i> ${msg}`;
+                document.getElementById('toast-container').appendChild(t);
+                setTimeout(() => t.remove(), 3500);
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', app.init);
+    </script>
+</body>
+</html>
